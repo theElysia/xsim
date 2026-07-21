@@ -1,0 +1,8 @@
+(DELAYFILE (SDFVERSION "3.0") (TIMESCALE 1ps)
+  (CELL (CELLTYPE "gate_with_delay") (INSTANCE uut)
+    (DELAY (ABSOLUTE
+      (IOPATH a y (50) (30))
+      (IOPATH b y (40) (20))
+    ))
+  )
+)

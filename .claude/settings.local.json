@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(verilator --version)",
+      "Bash(iverilog -V)",
+      "Bash(slang --version)",
+      "Bash(git submodule *)",
+      "Bash(cmake -B build -DCMAKE_BUILD_TYPE=Debug -DXSIM_BUILD_TESTS=ON -DXSIM_BUILD_EXAMPLES=ON)"
+    ]
+  }
+}
