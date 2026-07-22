@@ -35,6 +35,27 @@ inline SimValue SimValue::mask_short(u32 width, u64 _val, u64 _valX)
     return SimValue(width, _val, _valX);
 }
 
+inline SimValue SimValue::mask_create(u32 width, const SimValue &other)
+{
+    if (width <= 64 && other.width_ <= 64)
+    {
+        return mask_short(width, other.val, other.valX);
+    }
+    SimValue ret = SimValue::zero(width);
+    usize w1 = ret.num_words();
+    usize w2 = other.num_words();
+    usize wub = std::min(w1, w2) - 1;
+    for (usize i = 0; i < wub; i++)
+    {
+        ret.word_val_ref(i) = other.word_val(i);
+        ret.word_valX_ref(i) = other.word_valX(i);
+    }
+    u64 mask = (1ull << (width % kBitsPerWord)) - 1;
+    ret.word_val_ref(wub) = other.word_val(wub) & mask;
+    ret.word_valX_ref(wub) = other.word_valX(wub) & mask;
+    return ret;
+}
+
 inline SimValue SimValue::zero(u32 width)
 {
     SimValue ret;

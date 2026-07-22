@@ -6,7 +6,10 @@
 #include "netlist/module.h"
 #include "prim/prim_base.h"
 #include "prim/prim_display.h"
+
+#ifdef XSIM_PROFILE
 #include <chrono>
+#endif
 
 namespace xsim {
 
@@ -14,6 +17,7 @@ namespace xsim {
 Time g_sim_time = 0;
 bool g_dump_enabled = true;
 
+#ifdef XSIM_PROFILE
 // ---- Profiler ----
 using Clock = std::chrono::high_resolution_clock;
 struct Profile {
@@ -50,6 +54,7 @@ struct Profile {
 };
 static Profile g_profile;
 void Scheduler::dump_profile() { g_profile.dump(); }
+#endif
 
 // ============================================================================
 // 事件调度
@@ -57,8 +62,10 @@ void Scheduler::dump_profile() { g_profile.dump(); }
 
 void Scheduler::schedule_eval(PrimBase *prim, Time delay)
 {
+#ifdef XSIM_PROFILE
     auto t0 = Clock::now();
     g_profile.n_fanout_calls++;
+#endif
     Event e = Event::make_eval(prim);
     if (delay == 0)
     {
@@ -67,7 +74,9 @@ void Scheduler::schedule_eval(PrimBase *prim, Time delay)
     {
         timing_wheel_.schedule(std::move(e), current_time_ + delay);
     }
+#ifdef XSIM_PROFILE
     g_profile.push_ns += (Clock::now() - t0).count();
+#endif
 }
 
 void Scheduler::schedule_update(Node *target, const SimValue &val,
@@ -101,12 +110,16 @@ void Scheduler::schedule_finish(Time delay)
 
 void Scheduler::process_event(const Event &e)
 {
+#ifdef XSIM_PROFILE
     auto t_start = Clock::now();
+#endif
     switch (e.type)
     {
     case Event::Type::kEval: {
         ZASSERT(e.prim());
+#ifdef XSIM_PROFILE
         g_profile.n_eval++;
+#endif
         Node *out = e.prim()->output();
 
         if (!out)
@@ -116,12 +129,22 @@ void Scheduler::process_event(const Event &e)
         }
 
         const SimValue &old_val = out->value();
+#ifdef XSIM_PROFILE
         auto t_eval_start = Clock::now();
+#endif
         SimValue new_val = e.prim()->eval(current_time_);
+#ifdef XSIM_PROFILE
         auto t1 = (Clock::now() - t_eval_start).count();
+#endif
+#ifdef XSIM_PROFILE
         g_profile.eval_ns += t1;
+#endif
+#ifdef XSIM_PROFILE
         g_profile.n_prims[(i32)e.prim()->prim_type()]++;
+#endif
+#ifdef XSIM_PROFILE
         g_profile.prims_ns[(i32)e.prim()->prim_type()] += t1;
+#endif
 
         if (new_val.eq(old_val))
             break; // 无变化
@@ -144,19 +167,25 @@ void Scheduler::process_event(const Event &e)
         } else
         {
             // 零延迟: 立即更新 + 扇出
+#ifdef XSIM_PROFILE
             auto t_fanout_start = Clock::now();
+#endif
             bool changed = out->update_value(new_val);
             if (changed)
             {
                 for (auto *fanout_prim : out->fanouts())
                     schedule_eval(fanout_prim, 0);
             }
+#ifdef XSIM_PROFILE
             g_profile.fanout_ns += (Clock::now() - t_fanout_start).count();
+#endif
         }
         break;
     }
     case Event::Type::kUpdate: {
+#ifdef XSIM_PROFILE
         g_profile.n_update++;
+#endif
         ZASSERT(e.target());
 
         // 惯性延迟取消检查: 如果这不是最近一次调度的更新, 跳过
@@ -195,29 +224,43 @@ void Scheduler::process_event(const Event &e)
 bool Scheduler::delta_cycle()
 {
     // 1. 处理 active
+#ifdef XSIM_PROFILE
     auto t0 = Clock::now();
+#endif
     ZVector<Event> batch = strata_.drain_active();
+#ifdef XSIM_PROFILE
     g_profile.drain_ns += (Clock::now() - t0).count();
+#endif
     if (!batch.empty())
     {
         for (const auto &e : batch)
             process_event(e);
         ++delta_count_;
+#ifdef XSIM_PROFILE
         g_profile.n_delta++;
+#endif
         return !finished_ || strata_.has_events();
     }
 
     // 2. Active 为空 → promote inactive
+#ifdef XSIM_PROFILE
     t0 = Clock::now();
+#endif
     strata_.promote_inactive();
+#ifdef XSIM_PROFILE
     g_profile.promote_ns += (Clock::now() - t0).count();
+#endif
     if (!strata_.active_empty())
         return true;
 
     // 3. 仍空 → promote NBA
+#ifdef XSIM_PROFILE
     t0 = Clock::now();
+#endif
     strata_.promote_nba();
+#ifdef XSIM_PROFILE
     g_profile.promote_ns += (Clock::now() - t0).count();
+#endif
     if (!strata_.active_empty())
         return true;
 
@@ -237,10 +280,14 @@ void Scheduler::run()
         {
             if (timing_wheel_.empty())
                 break;
+#ifdef XSIM_PROFILE
             auto t0 = Clock::now();
+#endif
             Time next_t;
             ZVector<Event> batch = timing_wheel_.next_batch(next_t);
+#ifdef XSIM_PROFILE
             g_profile.wheel_ns += (Clock::now() - t0).count();
+#endif
             current_time_ = next_t;
             g_sim_time = current_time_;
             // 应用定时 dump 开关

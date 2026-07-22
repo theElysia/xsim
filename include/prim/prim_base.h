@@ -18,26 +18,22 @@ namespace xsim {
 // ============================================================================
 
 enum class PrimType : u16 {
-    // Logic gates (11)
+    // Logic gates (18)
     kAnd, kOr, kXor, kNot, kNand, kNor, kXnor, kBuf,
     kAndReduce, kOrReduce, kXorReduce, kNandReduce, kNorReduce, kXnorReduce,
-    kLogicalAnd, kLogicalOr, kLogicalNot,
-    // Arithmetic (6)
+    kLogicalAnd, kLogicalOr, kLogicalNot, kMux,
+    // Arithmetic (9)
     kAdd, kSub, kMul, kDiv, kMod, kNegate,
+    kShl, kShr, kAshr,
     // Compare (8)
     kEq, kNeq, kLt, kGt, kLte, kGte, kCaseEq, kCaseNeq,
-    // Shift (3)
-    kShl, kShr, kAshr,
-    // Mux (1)
-    kMux,
     // Sequential (2)
     kDff, kLatch,
     // Convert (4)
     kRealtobits, kBitstoreal, kShortrealtobits, kBitstoshortreal,
-    // Memory (2)
+    // Memory (5)
+    kBitRead, kBitWrite, kConcat,
     kAddressRead, kAddressWrite,
-    // BitWrite (1)
-    kBitWrite,
     // System (6)
     kDisplay, kTime, kRandom, kFopen, kFdisplay, kFclose,
     kTotal
@@ -77,6 +73,9 @@ public:
     /// @brief 求值: 读取输入，计算输出，返回新值（不直接写 output_）
     /// @return 计算出的新输出值；若 output_ 为空则返回 width=0 的 SimValue
     virtual SimValue eval(Time now);
+
+    /// @brief 检查各操作数是否满足要求
+    virtual bool check() { return true; }
 
     // ---- 连接 ----
 

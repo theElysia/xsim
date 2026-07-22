@@ -7,45 +7,33 @@
 
 namespace xsim {
 
-SimValue PrimRealtobits::compute_output() {
-    ZASSERT(inputs_.size() >= 1);
-    SimValue r(64);
-    r.val  = inputs_[0]->value().val;  // bit_cast<u64>(f64) 直接是 bit pattern
-#ifndef XSIM_VALUE_2
-    r.valX = 0;
-#endif
-    return r;
+SimValue PrimRealtobits::compute_output()
+{
+    ZASSERT(inputs_.size() == 1);
+    u64 s = inputs_[0]->value().val;
+    return SimValue(64, s, 0);
 }
 
-SimValue PrimBitstoreal::compute_output() {
-    ZASSERT(inputs_.size() >= 1);
-    SimValue r(64);
-    r.val  = inputs_[0]->value().val;
-#ifndef XSIM_VALUE_2
-    r.valX = 0;
-#endif
-    return r;
+SimValue PrimBitstoreal::compute_output()
+{
+    ZASSERT(inputs_.size() == 1);
+    u64 s = inputs_[0]->value().val;
+    return SimValue(64, s, 0);
 }
 
-SimValue PrimShortrealtobits::compute_output() {
-    ZASSERT(inputs_.size() >= 1);
-    SimValue r(32);
+SimValue PrimShortrealtobits::compute_output()
+{
+    ZASSERT(inputs_.size() == 1);
     // kShortReal: val 低 32 bit 存 f32 的 bit pattern
-    r.val  = static_cast<u32>(inputs_[0]->value().val);
-#ifndef XSIM_VALUE_2
-    r.valX = 0;
-#endif
-    return r;
+    u64 s = static_cast<u32>(inputs_[0]->value().val);
+    return SimValue(32, s, 0);
 }
 
-SimValue PrimBitstoshortreal::compute_output() {
-    ZASSERT(inputs_.size() >= 1);
-    SimValue r(32);
-    r.val  = static_cast<u32>(inputs_[0]->value().val);
-#ifndef XSIM_VALUE_2
-    r.valX = 0;
-#endif
-    return r;
+SimValue PrimBitstoshortreal::compute_output()
+{
+    ZASSERT(inputs_.size() == 1);
+    u64 s = static_cast<u32>(inputs_[0]->value().val);
+    return SimValue(32, s, 0);
 }
 
 } // namespace xsim

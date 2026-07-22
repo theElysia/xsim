@@ -43,8 +43,6 @@ add_library(xsim STATIC
     src/prim/prim_logic.cpp
     src/prim/prim_arithmetic.cpp
     src/prim/prim_compare.cpp
-    src/prim/prim_shift.cpp
-    src/prim/prim_mux.cpp
     src/prim/prim_memory.cpp
     src/prim/prim_bitwrite.cpp
     src/prim/prim_display.cpp

@@ -24,8 +24,13 @@
  */
 #pragma once
 
-#include "kernel/timing_wheel.h"
 #include "kernel/stratified_queue.h"
+#include "kernel/timing_wheel.h"
+
+
+#ifndef XSIM_PROFILE
+#define XSIM_PROFILE
+#endif
 
 namespace xsim {
 
@@ -60,7 +65,8 @@ public:
         ZVector<SimValue> last_values;
         bool first = true;
     };
-    void add_monitor(ZString format, ZVector<Node *> args) {
+    void add_monitor(ZString format, ZVector<Node *> args)
+    {
         monitors_.push_back({std::move(format), std::move(args), {}, true});
     }
     void check_monitors();
@@ -85,8 +91,10 @@ public:
     u64 delta_count() const { return delta_count_; }
     bool finished() const { return finished_; }
 
-    /// 输出性能分析报告
+/// 输出性能分析报告
+#ifdef XSIM_PROFILE
     static void dump_profile();
+#endif
 
 private:
     /// 处理一个事件
@@ -96,17 +104,20 @@ private:
     /// @return true 表示还有事件待处理（同一时刻的下一 delta）
     bool delta_cycle();
 
-    u64 wheel_gran_ = 1000;              ///< 时间轮粒度 (reset 时保留)
-    TimingWheel timing_wheel_;           ///< 未来事件
-    StratifiedQueue strata_;             ///< 当前时刻的 delta 队列
-    ZHashMap<Node*, Time> pending_until_;///< 节点→被延迟到的时刻（惯性延迟取消用）
-    ZVector<MonitorEntry> monitors_;     ///< $monitor 列表
-    ZVector<MonitorEntry> strobes_;      ///< $strobe 列表 (单次, 每步清除)
-    ZVector<PrimBase *> time_prims_;     ///< $time prim 实例（每时间步求值）
+    u64 wheel_gran_ = 1000;                ///< 时间轮粒度 (reset 时保留)
+    TimingWheel timing_wheel_;             ///< 未来事件
+    StratifiedQueue strata_;               ///< 当前时刻的 delta 队列
+    ZHashMap<Node *, Time> pending_until_; ///< 节点→被延迟到的时刻（惯性延迟取消用）
+    ZVector<MonitorEntry> monitors_;       ///< $monitor 列表
+    ZVector<MonitorEntry> strobes_;        ///< $strobe 列表 (单次, 每步清除)
+    ZVector<PrimBase *> time_prims_;       ///< $time prim 实例（每时间步求值）
 
-    struct DumpToggle { Time at; bool enable; };
-    ZVector<DumpToggle> dump_toggles_;   ///< 定时 dump 开关
-    ZVector<Node *> finish_triggers_;    ///< edge-triggered $finish 输出 Node
+    struct DumpToggle {
+        Time at;
+        bool enable;
+    };
+    ZVector<DumpToggle> dump_toggles_; ///< 定时 dump 开关
+    ZVector<Node *> finish_triggers_;  ///< edge-triggered $finish 输出 Node
     struct DisplayTrigger {
         Node *trig;
         ZString format;
@@ -114,10 +125,10 @@ private:
         bool fired = false;
     };
     ZVector<DisplayTrigger> display_triggers_; ///< edge-triggered $display
-    Time current_time_ = 0;              ///< 当前仿真时间（飞秒 fs）
-    u64 delta_count_ = 0;                ///< 总 delta 周期计数
-    bool finished_ = false;              ///< 仿真是否结束
-    ZFunction<void(Time)> time_cb_;      ///< 时间步回调（VCD 等）
+    Time current_time_ = 0;                    ///< 当前仿真时间（飞秒 fs）
+    u64 delta_count_ = 0;                      ///< 总 delta 周期计数
+    bool finished_ = false;                    ///< 仿真是否结束
+    ZFunction<void(Time)> time_cb_;            ///< 时间步回调（VCD 等）
 };
 
 } // namespace xsim

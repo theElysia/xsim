@@ -49,6 +49,9 @@ SimValue mul(const SimValue &a, const SimValue &b, bool sign_a = false, bool sig
 SimValue div(const SimValue &a, const SimValue &b, bool sign_a = false, bool sign_b = false);
 SimValue mod(const SimValue &a, const SimValue &b, bool sign_a = false, bool sign_b = false);
 
+//helper符号扩展
+u64 sign_extend(u32 width, u64 val, bool sign=true);
+
 } // namespace xsim
 
 #include "value/logic.inl"

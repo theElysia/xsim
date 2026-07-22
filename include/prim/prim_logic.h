@@ -2,6 +2,10 @@
  * @file prim_logic.h
  * @brief 组合逻辑原语 — 按位门 + 归约
  * @author zwzhong (zwzhong23@m.fudan.edu.cn)
+ * 
+ * inputs_[0] = operand0
+ * inputs_[1] = operand1
+ * output_    = receiver
  */
 #pragma once
 #include "prim/prim_base.h"
@@ -35,5 +39,11 @@ class PrimLogicalAnd : public PrimBase { public: PrimType prim_type() const over
 class PrimLogicalOr  : public PrimBase { public: PrimType prim_type() const override { return PrimType::kLogicalOr; } protected: SimValue compute_output() override; };
 /// 逻辑非: !a ≡ ~(|a), 输出 1-bit
 class PrimLogicalNot : public PrimBase { public: PrimType prim_type() const override { return PrimType::kLogicalNot; } protected: SimValue compute_output() override; };
+
+
+/// 2:1 MUX: inputs_[0]=cond, inputs_[1]=a, inputs_[2]=b
+/// cond=k1→选a, cond=k0→选b, cond=X/Z→IEEE Table 5-21
+class PrimMux : public PrimBase { public: PrimType prim_type() const override { return PrimType::kMux; } protected: SimValue compute_output() override; };
+
 
 } // namespace xsim

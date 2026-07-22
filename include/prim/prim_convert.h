@@ -2,6 +2,9 @@
  * @file prim_convert.h
  * @brief 类型转换原语 — real/shortreal ↔ bits
  * @author zwzhong (zwzhong23@m.fudan.edu.cn)
+ * 
+ * inputs_[0] = operand
+ * output_    = receiver
  */
 #pragma once
 #include "prim/prim_base.h"

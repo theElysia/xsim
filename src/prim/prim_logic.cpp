@@ -91,4 +91,10 @@ SimValue PrimLogicalNot::compute_output() {
     return reduce_result(SimBit::kX);
 }
 
+
+SimValue PrimMux::compute_output() {
+    ZASSERT(inputs_.size() >= 3);
+    return select(inputs_[0]->value(), inputs_[1]->value(), inputs_[2]->value());
+}
+
 } // namespace xsim

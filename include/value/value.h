@@ -69,6 +69,9 @@ public:
     /// 创建width长度，并对输入做mask
     static SimValue mask_short(u32 width, u64 _val, u64 _valX);
 
+    /// 创建width长度，并对输入做mask/zero_ext
+    static SimValue mask_create(u32 width, const SimValue &other);
+
     static SimValue zero(u32 width);
 
     static SimValue unknown(u32 width);

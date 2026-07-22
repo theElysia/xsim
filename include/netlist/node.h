@@ -74,7 +74,7 @@ public:
     u32 width() const { return value_.width(); }
     NodeType node_type() const { return node_type_; }
     VarType var_type() const { return var_type_; }
-    bool is_signed() const { return var_type_ != VarType::kLogic; }
+    bool is_signed() const { return var_type_ == VarType::kLogicSigned; }
 
     // ---- 值访问 ----
 

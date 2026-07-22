@@ -1,0 +1,18 @@
+BasedOnStyle: LLVM
+NamespaceIndentation: None
+AllowShortFunctionsOnASingleLine: All
+AllowShortBlocksOnASingleLine: Always
+ColumnLimit: 0
+IndentWidth: 4
+TabWidth: 4
+MaxEmptyLinesToKeep: 2
+AccessModifierOffset: -4
+
+
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterClass: false          # 类/结构体后不换行
+  AfterStruct: false
+  AfterNamespace: false      # 命名空间后不换行
+  AfterFunction: true       # 函数后换行
+  AfterControlStatement: true  # 控制语句后换行

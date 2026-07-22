@@ -70,7 +70,9 @@ inline SimValue unary_op(const SimValue &a, bool mask, F &&op)
 template <typename F>
 inline SimValue binary_op(const SimValue &a, const SimValue &b, bool mask, F &&op)
 {
-    ZASSERT(a.width() == b.width());
+    // if (a.width() != b.width())
+    //     printf("wd %u %u %lu\n", a.width(), b.width(), op(1, 0, 1, 0).first);
+    // ZASSERT(a.width() == b.width());
     if (a.is_inline())
     {
         auto [rv, rvx] = op(a.val, a.valX, b.val, b.valX);
@@ -574,8 +576,11 @@ inline SimValue ashr(const SimValue &a, u32 amt)
 
 inline SimValue select(const SimValue &cond, const SimValue &a, const SimValue &b)
 {
-    ZASSERT(cond.width() == 1);
-    SimBit sb = cond.to_bit();
+    SimBit sb;
+    if (cond.width() == 1)
+        sb = cond.to_bit();
+    else
+        sb = or_reduce(cond);
     if (sb == SimBit::k1)
         return a;
     if (sb == SimBit::k0)
@@ -601,7 +606,7 @@ inline SimValue select(const SimValue &cond, const SimValue &a, const SimValue &
 // 算术 — 4值: X 随 carry 传播
 // ============================================================================
 
-inline u64 sign_ext(u32 width, u64 val, bool sign)
+inline u64 sign_extend(u32 width, u64 val, bool sign)
 {
     ZASSERT(width > 0);
     if (!sign)
@@ -617,11 +622,10 @@ inline u64 sign_ext(u32 width, u64 val, bool sign)
 
 inline SimValue add(const SimValue &a, const SimValue &b, bool sign_a, bool sign_b)
 {
-    ZASSERT(a.width() == b.width());
     ZASSERT(a.width() <= 64 && b.width() <= 64);
 
-    u64 va = sign_ext(a.width(), a.val, sign_a);
-    u64 vb = sign_ext(b.width(), b.val, sign_b);
+    u64 va = sign_extend(a.width(), a.val, sign_a);
+    u64 vb = sign_extend(b.width(), b.val, sign_b);
     u64 s = va + vb;
 #ifdef XSIM_VALUE_2
     return SimValue(64, s);
@@ -641,11 +645,10 @@ inline SimValue add(const SimValue &a, const SimValue &b, bool sign_a, bool sign
 
 inline SimValue sub(const SimValue &a, const SimValue &b, bool sign_a, bool sign_b)
 {
-    ZASSERT(a.width() == b.width());
     ZASSERT(a.width() <= 64 && b.width() <= 64);
 
-    u64 va = sign_ext(a.width(), a.val, sign_a);
-    u64 vb = sign_ext(b.width(), b.val, sign_b);
+    u64 va = sign_extend(a.width(), a.val, sign_a);
+    u64 vb = sign_extend(b.width(), b.val, sign_b);
     u64 s = va - vb;
 #ifdef XSIM_VALUE_2
     return SimValue(64, s);
@@ -669,8 +672,8 @@ inline SimValue mul(const SimValue &a, const SimValue &b, bool sign_a, bool sign
     u64 x = a.valX | b.valX;
     if (x)
         return SimValue::unknown(64);
-    u64 va = sign_ext(a.width(), a.val, sign_a);
-    u64 vb = sign_ext(b.width(), b.val, sign_b);
+    u64 va = sign_extend(a.width(), a.val, sign_a);
+    u64 vb = sign_extend(b.width(), b.val, sign_b);
     u64 s = va * vb;
     return SimValue(64, s, 0);
 }
@@ -681,8 +684,8 @@ inline SimValue div(const SimValue &a, const SimValue &b, bool sign_a, bool sign
     u64 x = a.valX | b.valX;
     if (x || b.val == 0)
         return SimValue::unknown(64);
-    i64 va = sign_ext(a.width(), a.val, sign_a);
-    i64 vb = sign_ext(b.width(), b.val, sign_b);
+    i64 va = sign_extend(a.width(), a.val, sign_a);
+    i64 vb = sign_extend(b.width(), b.val, sign_b);
     i64 s = va / vb;
     return SimValue(64, s, 0);
 }
@@ -693,8 +696,8 @@ inline SimValue mod(const SimValue &a, const SimValue &b, bool sign_a, bool sign
     u64 x = a.valX | b.valX;
     if (x || b.val == 0)
         return SimValue::unknown(64);
-    i64 va = sign_ext(a.width(), a.val, sign_a);
-    i64 vb = sign_ext(b.width(), b.val, sign_b);
+    i64 va = sign_extend(a.width(), a.val, sign_a);
+    i64 vb = sign_extend(b.width(), b.val, sign_b);
     i64 s = va % vb;
     return SimValue(64, s, 0);
 }

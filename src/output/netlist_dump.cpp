@@ -7,18 +7,7 @@
 #include "logger.h"
 
 // Include all prim headers for factory function
-#include "prim/prim_logic.h"
-#include "prim/prim_arithmetic.h"
-#include "prim/prim_compare.h"
-#include "prim/prim_shift.h"
-#include "prim/prim_mux.h"
-#include "prim/prim_sequential.h"
-#include "prim/prim_convert.h"
-#include "prim/prim_memory.h"
-#include "prim/prim_bitwrite.h"
-#include "prim/prim_display.h"
-#include "prim/prim_time.h"
-#include "prim/prim_fileio.h"
+#include "prim/prim.h"
 
 #include <cstdio>
 #include <cstring>

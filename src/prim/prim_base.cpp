@@ -55,25 +55,19 @@ Time PrimBase::delay_for_output(const SimValue &old_val, const SimValue &new_val
 
 SimValue PrimBase::eval(Time now)
 {
-    (void)now;
-    if (!output_)
-        return SimValue(0);
     SimValue new_val = compute_output();
 
     // 宽度自适应: 截断或扩展以匹配输出宽度
     if (new_val.width() != output_->width())
     {
-        ZASSERT(new_val.is_inline() && output_->width() <= 64);
-        return SimValue::mask_short(output_->width(), new_val.val, new_val.valX);
+        return SimValue::mask_create(output_->width(), new_val);
     }
+    
     return new_val;
 }
 
 bool PrimBase::drive_output(const SimValue &new_val, Time now)
 {
-    if (!output_)
-        return false;
-    (void)now;
     return output_->update_value(new_val);
 }
 
